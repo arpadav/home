@@ -37,13 +37,13 @@ let
   # the clone of this repo that is edited. candidates:
   # `edit` alone when set, else `<root>/home` for every
   # root in order. the first candidate holding brain/bin
-  # that is not an install copy wins; null when none
-  # does. nix cannot resolve a symlink, so an install
-  # copy is matched by its path string: a link to one is
+  # that is not the install copy wins; null when none
+  # does. nix cannot resolve a symlink, so the install
+  # copy is matched by its path string: a link to it is
   # not caught here
   # --------------------------------------------------
-  installCopies = [ "${home}/${import ./install-copy.nix}" "${home}/.config/home-manager" ];
-  editable = p: !(builtins.elem p installCopies) && builtins.pathExists "${p}/brain/bin";
+  installCopy = "${home}/${import ./install-copy.nix}";
+  editable = p: p != installCopy && builtins.pathExists "${p}/brain/bin";
   editCandidates =
     if (settings.edit or "") != ""
     then [ (expand settings.edit) ]
