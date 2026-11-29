@@ -98,7 +98,7 @@ for e in "$@"; do
             # a brain command is a wrapper exec-ing a brain script; any other b-* is not the brain's
             c=$(grep -lE 'python3 -I .*/b-[^/]*\.py' ~/.local/bin/b-* 2>/dev/null)
             [ -z "$c" ] && ok "no b-* command" || bad "b-* installed without a brain: $(echo "$c" | tr '\n' ' ')"
-            [ -z "$(ls -A ~/.claude/skills 2>/dev/null | grep -vx home-setup)" ] && ok "no skills linked" || bad "skills linked without a brain"
+            [ -z "$(ls -A ~/.claude/skills 2>/dev/null | grep -vx -e home-setup -e concise)" ] && ok "no brain skills linked" || bad "brain skills linked without a brain"
             grep -q "\bAVB=" "$vars" 2>/dev/null && bad "AVB exported without a brain" || ok "no AVB"
             ;;
         edit=*)
