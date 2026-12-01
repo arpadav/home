@@ -8,7 +8,7 @@
 #     aedit      helix/broot config, hx and ae on PATH
 #     live       configs link into the install copy, $ARPAD_HOME_CFG
 #     store      configs are store copies
-#     brain=DIR  brain linked from DIR; b-find, its -e export, AAV_BRAIN and AVB agree
+#     brain=DIR  brain linked from DIR; b-find, its -e export and AVB agree
 #     nobrain    nothing of the brain installed
 #     edit=DIR   DIR is the edit copy: AVE names its brain
 #     migrated   the ~/.config/home-manager clone moved to the install copy
@@ -81,29 +81,25 @@ for e in "$@"; do
             # each script Layout.scripts (bin/brainlib/paths.py) names has its command
             n=0
             while read -r script; do
-                c=$HOME/.local/bin/b-$(basename "$script" .py | sed 's/^brain-//')
+                c=$HOME/.local/bin/$(basename "$script" .py)
                 [ -x "$c" ] && n=$((n + 1)) || bad "$c missing for $script"
-            done < <(find "$root/bin" -maxdepth 2 -type f -name 'brain-?*.py' -not -path '*/brainlib/*' 2>/dev/null)
+            done < <(find "$root/bin" -maxdepth 2 -type f -name 'b-?*.py' -not -path '*/brainlib/*' 2>/dev/null)
             [ "$n" -gt 0 ] && ok "$n b-* commands in ~/.local/bin" || bad "no b-* command in ~/.local/bin"
             out=$(b-find 2>&1)
             [ "$out" = "$root" ] && ok "b-find -> $out" || bad "b-find gave '$out', not $root"
             out=$(b-find -e)
             # shellcheck disable=SC2030,SC2031
-            (eval "$out" && [ "$(readlink -f "$AAV_BRAIN")" = "$root" ] && [ "$(readlink -f "$AVB")" = "$root" ]) 2>/dev/null &&
-                ok "b-find -e exports AAV_BRAIN and AVB" || bad "b-find -e gave '$out'"
-            for v in AAV_BRAIN AVB; do
-                [ -n "${!v:-}" ] && [ "$(readlink -f "${!v}")" = "$root" ] && ok "$v=${!v}" || bad "$v is '${!v:-}', not $root"
-            done
+            (eval "$out" && [ "$(readlink -f "$AVB")" = "$root" ]) 2>/dev/null &&
+                ok "b-find -e exports AVB" || bad "b-find -e gave '$out'"
+            [ -n "${AVB:-}" ] && [ "$(readlink -f "$AVB")" = "$root" ] && ok "AVB=$AVB" || bad "AVB is '${AVB:-}', not $root"
             [ -d ~/.codex/agents ] && ok "codex agents compiled" || bad "codex agents missing"
             ;;
         nobrain)
             # a brain command is a wrapper exec-ing a brain script; any other b-* is not the brain's
-            c=$(grep -lE 'python3 -I .*/brain-[^/]*\.py' ~/.local/bin/b-* 2>/dev/null)
+            c=$(grep -lE 'python3 -I .*/b-[^/]*\.py' ~/.local/bin/b-* 2>/dev/null)
             [ -z "$c" ] && ok "no b-* command" || bad "b-* installed without a brain: $(echo "$c" | tr '\n' ' ')"
-            [ -z "$(ls -A ~/.claude/skills 2>/dev/null | grep -vx home-setup)" ] && ok "no skills linked" || bad "skills linked without a brain"
-            for v in AAV_BRAIN AVB; do
-                grep -q "\b$v=" "$vars" 2>/dev/null && bad "$v exported without a brain" || ok "no $v"
-            done
+            [ -z "$(ls -A ~/.claude/skills 2>/dev/null | grep -vx -e home-setup -e concise)" ] && ok "no brain skills linked" || bad "brain skills linked without a brain"
+            grep -q "\bAVB=" "$vars" 2>/dev/null && bad "AVB exported without a brain" || ok "no AVB"
             ;;
         edit=*)
             want=$(readlink -f "${e#edit=}")/brain

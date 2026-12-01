@@ -102,6 +102,16 @@ in
       source = repoFile ".claude/skills/home-setup";
       force = true;
     };
+    # one global instructions file for every agent; forced over the
+    # file already at the target
+    ".claude/CLAUDE.md" = {
+      source = dotfile "agents.md";
+      force = true;
+    };
+    ".codex/AGENTS.md".source = dotfile "agents.md";
+    # 0xyph3r/CONCISE at 13964e0, MIT
+    ".claude/skills/concise".source = dotfile "skills/concise";
+    ".codex/skills/concise".source = dotfile "skills/concise";
     ".config/clangd/config.yaml".text = ''
       If:
         PathMatch: [.*\.cu, .*\.cuh]
@@ -156,6 +166,22 @@ in
         ARPAD_HOME_CFG="${homeCfg}" \
         run ${pkgs.bash}/bin/bash ${./bin/sy} --no-pull --no-switch \
         || warnEcho "could not make the install copy at ${homeCfg} (see sy's output above); run /home-setup"
+    fi
+  '';
+  # --------------------------------------------------
+  # short replies by default: claude's Concise output
+  # style, codex's low verbosity. each tool rewrites its
+  # own file, so only the one key is set, in place
+  # --------------------------------------------------
+  home.activation.brevity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    claude="${config.home.homeDirectory}/.claude/settings.json"
+    if [ -f "$claude" ] && ! ${pkgs.jq}/bin/jq -e '.outputStyle == "Concise"' "$claude" > /dev/null; then
+      styled=$(${pkgs.jq}/bin/jq '.outputStyle = "Concise"' "$claude") \
+        && run ${pkgs.bash}/bin/bash -c 'printf "%s\n" "$1" > "$2"' _ "$styled" "$claude"
+    fi
+    codex="${config.home.homeDirectory}/.codex/config.toml"
+    if [ -f "$codex" ] && ! grep -q '^model_verbosity' "$codex"; then
+      run sed -i '1i model_verbosity = "low"' "$codex"
     fi
   '';
 
