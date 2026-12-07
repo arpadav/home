@@ -60,6 +60,7 @@ in
   imports = [
     ./aedit/module.nix
     ./repos.nix
+    ./terminfo.nix
   ] ++ lib.optionals (builtins.pathExists brainModule) [
     brainModule
     # the brain's edit copy is the home edit copy's brain
@@ -95,8 +96,6 @@ in
     ".config/nix/nix.conf".text = builtins.readFile ./nix.conf;
     ".config/helix/runtime".source = "${pkgs.helix.runtime}";
     ".tmux.conf".source = dotfile "tmux.conf";
-    # nix's ncurses never reads /usr/share/terminfo, but does read ~/.terminfo
-    ".terminfo/x/xterm-kitty".source = "${pkgs.kitty.terminfo}/share/terminfo/x/xterm-kitty";
     ".local/share/no-agent-summary.js".source = dotfile "no-agent-summary.js";
     ".local/bin/sy".source = repoFile "bin/sy";
     # forced: a hand-made link may sit where this goes
