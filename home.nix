@@ -95,6 +95,8 @@ in
     ".config/nix/nix.conf".text = builtins.readFile ./nix.conf;
     ".config/helix/runtime".source = "${pkgs.helix.runtime}";
     ".tmux.conf".source = dotfile "tmux.conf";
+    # nix's ncurses never reads /usr/share/terminfo, but does read ~/.terminfo
+    ".terminfo/x/xterm-kitty".source = "${pkgs.kitty.terminfo}/share/terminfo/x/xterm-kitty";
     ".local/share/no-agent-summary.js".source = dotfile "no-agent-summary.js";
     ".local/bin/sy".source = repoFile "bin/sy";
     # forced: a hand-made link may sit where this goes
