@@ -60,6 +60,7 @@ in
   imports = [
     ./aedit/module.nix
     ./repos.nix
+    ./terminfo.nix
   ] ++ lib.optionals (builtins.pathExists brainModule) [
     brainModule
     # the brain's edit copy is the home edit copy's brain
@@ -202,7 +203,7 @@ in
     # --------------------------------------------------
     shellAliases = {
       ls = "eza";
-      fed = "curl -fsSL https://arpadvoros.com/ed | sh";
+      fed = "curl -fsSL https://arpad.net/ed | sh";
       re = "sy --no-pull && unset __HM_SESS_VARS_SOURCED && source \$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh && hash -r";
       hm =
         if config.aav.home.edit != null
